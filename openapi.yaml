@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info:
+  title: Students API
+  version: 1.0.0
+  description: REST API for managing student records.
+servers:
+  - url: http://localhost:5000
+paths:
+  /healthcheck:
+    get:
+      summary: Check that the service is running
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /api/v1/students:
+    get:
+      summary: List all students
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      summary: Add a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "400":
+          $ref: "#/components/responses/Error"
+  /api/v1/students/{student_id}:
+    parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Get one student by ID
+      responses:
+        "200":
+          description: The student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          $ref: "#/components/responses/Error"
+    put:
+      summary: Update fields of an existing student
+      description: Only the fields you send are changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      summary: Delete a student
+      responses:
+        "204":
+          description: Student deleted
+        "404":
+          $ref: "#/components/responses/Error"
+components:
+  schemas:
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Asha
+        age:
+          type: integer
+          nullable: true
+          example: 21
+        course:
+          type: string
+          nullable: true
+          example: CSE
+      required: [id, name]
+    StudentInput:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Asha
+        age:
+          type: integer
+          example: 21
+        course:
+          type: string
+          example: CSE
+      required: [name]
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: student not found
