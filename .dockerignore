@@ -1,0 +1,16 @@
+.git
+.gitignore
+.vscode
+venv
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.env
+.env.*
+tests
+Readme.md
+openapi.yaml
+Makefile
+Dockerfile
+.dockerignore

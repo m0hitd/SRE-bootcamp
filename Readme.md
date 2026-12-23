@@ -104,6 +104,42 @@ Then run:
 make test
 ```
 
+## Docker
+
+Build the image. The version comes from the `VERSION` variable in the Makefile:
+
+```bash
+make docker-build
+make docker-build VERSION=1.1.0
+```
+
+This creates `sre-bootcamp-api:1.0.0` and the aliases `sre-bootcamp-api:1.0` and `sre-bootcamp-api:1`. The image is never tagged `latest`.
+
+Create `.env.docker` in the project folder for the container. Inside a container, `localhost` points at the container itself, so use `host.docker.internal` to reach the Postgres from step 4 of the local setup:
+
+```
+DATABASE_URL=postgresql://student:student@host.docker.internal:5432/students
+PORT=5000
+LOG_LEVEL=INFO
+```
+
+Create the student table, then start the API:
+
+```bash
+make docker-migrate
+make docker-run
+```
+
+The API is at `http://localhost:5000`. Try `http://localhost:5000/healthcheck`.
+
+To override one setting at runtime, pass it with `-e`. It takes precedence over the env file:
+
+```bash
+docker run --rm -p 5000:5000 --env-file .env.docker -e LOG_LEVEL=DEBUG sre-bootcamp-api:1.0.0
+```
+
+Tests still run on your machine with `make test`, since they use the local `students_test` database.
+
 ## Makefile targets
 
 | Target | What it does |
@@ -112,6 +148,9 @@ make test
 | `make migrate` | Creates the student table |
 | `make run` | Starts the API |
 | `make test` | Runs the test suite |
+| `make docker-build` | Builds the image, tagged with the semver version |
+| `make docker-migrate` | Creates the student table using the image |
+| `make docker-run` | Runs the API in a container |
 
 On Windows, `make` needs to be installed separately, for example with Chocolatey (`choco install make`) from an administrator terminal. You can also run the commands in the Makefile directly, such as `python app.py`.
 
@@ -123,4 +162,6 @@ On Windows, `make` needs to be installed separately, for example with Chocolatey
 - `tests/`: unit tests
 - `openapi.yaml`: API specification
 - `requirements.txt`: Python dependencies
+- `Dockerfile`: multi-stage build for the API image
+- `.dockerignore`: files kept out of the image build
 - `Makefile`: common commands
