@@ -8,7 +8,7 @@
 
 Not sure what you have? Run `make tools`. It installs what is missing on Debian, Ubuntu, Fedora, macOS, and WSL.
 
-Windows users should install Docker Desktop with WSL integration turned on, then run every command inside a WSL terminal. On native Windows, make runs recipes through cmd.exe, and the scripts in this repo will not work there.
+Windows users should install Docker Desktop with WSL integration turned on, then run every command inside a WSL terminal. On native Windows, make runs recipes through cmd.exe, and the scripts in this repo will not work there
 
 ### First run
 
