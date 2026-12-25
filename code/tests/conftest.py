@@ -1,10 +1,12 @@
+import os
+
 import psycopg
 import pytest
 
 import app as app_module
 from app import app
 
-TEST_DB_URL = "postgresql://student:student@localhost:5432/students_test"
+TEST_DB_URL = os.environ["TEST_DB_URL"]
 
 
 @pytest.fixture

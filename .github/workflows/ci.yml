@@ -1,0 +1,71 @@
+name: CI
+
+# No pull_request trigger: this repo is public and the runner is a personal
+# machine, so a fork's pull request must never be able to run code on it.
+on:
+  push:
+    branches: [main]
+    paths: ["code/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ci
+  cancel-in-progress: false
+
+env:
+  # Keeps CI containers and volumes apart from the local dev stack, which runs
+  # on the same Docker daemon.
+  COMPOSE_PROJECT_NAME: sre-bootcamp-ci
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/sre-bootcamp-api
+  VERSION: 1.0.${{ github.run_number }}
+
+jobs:
+  ci:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Prepare environment
+        run: |
+          make env
+          # A different port, so CI can run while the dev database is up.
+          printf '\nDB_HOST_PORT=5433\n' >> .env
+          # A separate Docker config, so the registry login does not touch the
+          # machine's own credentials.
+          mkdir -p "$RUNNER_TEMP/docker"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: make install
+
+      - name: Build API
+        run: make api-build
+
+      - name: Run tests
+        run: make test
+
+      - name: Lint
+        run: make lint
+
+      - name: Docker login
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker build and push
+        run: make docker-push
+
+      - name: Clean up
+        if: always()
+        run: make reset

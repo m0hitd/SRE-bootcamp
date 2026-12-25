@@ -12,7 +12,7 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /build
-COPY requirements.txt .
+COPY code/requirements.txt .
 RUN pip install -r requirements.txt
 
 # Stage 2: minimal runtime image with only what the API needs
@@ -29,7 +29,7 @@ RUN groupadd --system app \
 COPY --from=builder /opt/venv /opt/venv
 
 WORKDIR /app
-COPY --chown=app:app app.py migrate.py ./
+COPY --chown=app:app code/app.py migrate.py ./
 COPY --chown=app:app migrations ./migrations
 
 USER app

@@ -8,9 +8,9 @@ venv
 .pytest_cache
 .env
 .env.*
-tests
+code/tests
 Readme.md
 openapi.yaml
 Makefile
-Dockerfile
+code/Dockerfile
 .dockerignore
